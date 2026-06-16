@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>Partes del Auto</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --text-main: #f0f0f8;
+    --text-muted: #8888aa;
+    --text-es: #a0c4ff;
+    --border: rgba(255,255,255,0.08);
+    --progress-bg: rgba(255,255,255,0.1);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-main);
+    touch-action: none;
+    user-select: none;
+  }
+
+  #app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #topbar {
+    padding: 16px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  #counter {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #progress-bar {
+    flex: 1;
+    height: 3px;
+    background: var(--progress-bg);
+    border-radius: 2px;
+    margin: 0 16px;
+    overflow: hidden;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  #speak-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  #speak-btn:active { transform: scale(0.9); background: rgba(79,142,247,0.2); color: var(--accent); }
+  #speak-btn.speaking { color: var(--accent); border-color: var(--accent); background: rgba(79,142,247,0.15); }
+
+  #card-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  .card-wrap {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(0);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s;
+  }
+
+  .card-wrap.slide-up {
+    animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .card-wrap.slide-down {
+    animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-60px); opacity: 0; }
+  }
+
+  @keyframes slideDown {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(60px); opacity: 0; }
+  }
+
+  .card-wrap.enter-from-bottom {
+    animation: enterBottom 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .card-wrap.enter-from-top {
+    animation: enterTop 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes enterBottom {
+    from { transform: translateY(60px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes enterTop {
+    from { transform: translateY(-60px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    padding: 32px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    opacity: 0.6;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  #label-en {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  #label-es {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-es);
+    line-height: 1.3;
+  }
+
+  .card-es { background: rgba(79,142,247,0.04); }
+  .card-es::before { background: var(--accent); opacity: 0.4; }
+
+  #hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    opacity: 0.6;
+  }
+
+  .arrow { font-size: 11px; }
+
+  #drag-indicator {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .dot-mid { opacity: 0.6; }
+
+  #swipe-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    pointer-events: none;
+    transition: background 0.1s;
+  }
+
+  #swipe-overlay.up { background: rgba(79,142,247,0.06); }
+  #swipe-overlay.down { background: rgba(124,92,191,0.06); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <span id="counter">1 / 168</span>
+    <div id="progress-bar"><div id="progress-fill" style="width:0.6%"></div></div>
+    <button id="speak-btn" aria-label="Pronunciar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="card-area">
+    <div class="card-wrap" id="card-wrap">
+      <div class="card" id="card-en">
+        <div class="card-label">English</div>
+        <div id="label-en">Rear bumper</div>
+        <div id="swipe-overlay"></div>
+      </div>
+      <div class="card card-es">
+        <div class="card-label">Español</div>
+        <div id="label-es">Parachoques trasero</div>
+      </div>
+    </div>
+
+    <div id="drag-indicator" aria-hidden="true">
+      <div class="dot"></div>
+      <div class="dot dot-mid"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <div id="hint">
+    <span class="arrow">↑</span> Siguiente &nbsp;·&nbsp; <span class="arrow">↓</span> Anterior
+  </div>
+  <div style="height: 24px; flex-shrink: 0;"></div>
+</div>
+
+<script>
+const DATA = {"Rear bumper":"Parachoques trasero","Rear reflector":"Reflector trasero","Rear fog light":"Luz antiniebla trasera","Reverse light":"Luz de reversa","Taillight":"Luz trasera","Brake light":"Luz de freno","Trunk (US) / Boot (UK)":"Maletero","Trunk lid":"Tapa del maletero","Rear windshield":"Vidrio trasero","Rear wiper":"Limpiaparabrisas trasero","Rear spoiler":"Alerón trasero","Fuel door":"Tapa del combustible","Fuel tank cap":"Tapón del tanque","Quarter panel":"Panel lateral trasero","Rear fender":"Guardabarros trasero","Wheel":"Rueda","Tire":"Neumático / Llanta","Rim / Wheel rim":"Rin / Llanta metálica","Hubcap":"Tapacubos","Tire valve":"Válvula del neumático","Side skirt":"Faldón lateral","Door":"Puerta","Door handle":"Manija de la puerta","Door lock":"Cerradura","Side mirror":"Espejo lateral","Mirror housing":"Carcasa del espejo","Window":"Ventana","Window trim":"Moldura de ventana","B-pillar":"Pilar B","Roof":"Techo","Roof rack":"Parrilla de techo","Sunroof":"Techo corredizo","Windshield":"Parabrisas","Windshield wiper":"Limpiaparabrisas","Wiper blade":"Escobilla del limpiaparabrisas","Hood (US) / Bonnet (UK)":"Capó","Hood latch":"Seguro del capó","Front grille":"Parrilla frontal","Emblem / Badge":"Emblema","Headlight":"Faro delantero","Daytime running light":"Luz diurna","Turn signal":"Direccional","Fog light":"Luz antiniebla","Front bumper":"Parachoques delantero","Air intake":"Entrada de aire","Front fender":"Guardabarros delantero","License plate":"Placa / Matrícula","Cargo area":"Área de carga","Trunk liner":"Revestimiento del maletero","Spare tire":"Llanta de repuesto","Jack":"Gato hidráulico","Rear seat":"Asiento trasero","Headrest":"Reposacabezas","Seat belt":"Cinturón de seguridad","Seat buckle":"Hebilla del cinturón","Armrest":"Apoyabrazos","Cup holder":"Portavasos","Door panel":"Panel de puerta","Window switch":"Interruptor de ventana","Interior light":"Luz interior","Dome light":"Luz del techo","Cabin":"Cabina","Floor mat":"Tapete","Carpet":"Alfombra","Center console":"Consola central","Gear lever / Shift lever":"Palanca de cambios","Parking brake":"Freno de estacionamiento","Glove compartment":"Guantera","Dashboard":"Tablero","Instrument cluster":"Panel de instrumentos","Speedometer":"Velocímetro","Tachometer":"Tacómetro","Fuel gauge":"Indicador de combustible","Temperature gauge":"Indicador de temperatura","Steering wheel":"Volante","Steering column":"Columna de dirección","Horn":"Bocina / Claxon","Ignition button":"Botón de encendido","Ignition switch":"Interruptor de encendido","Rearview mirror":"Espejo retrovisor","Sun visor":"Parasol","Air vent":"Rejilla de ventilación","Infotainment screen":"Pantalla multimedia","Radio":"Radio","Speaker":"Altavoz","USB port":"Puerto USB","Wireless charger":"Cargador inalámbrico","Battery":"Batería","Alternator":"Alternador","Starter motor":"Motor de arranque","Fuse":"Fusible","Fuse box":"Caja de fusibles","Relay":"Relé","Wiring harness":"Arnés eléctrico","Electrical connector":"Conector eléctrico","Ground wire":"Cable a tierra","ECU (Engine Control Unit)":"Unidad de control del motor","BCM (Body Control Module)":"Módulo de control de carrocería","Sensor":"Sensor","Oxygen sensor":"Sensor de oxígeno","Crankshaft sensor":"Sensor del cigüeñal","Camshaft sensor":"Sensor del árbol de levas","ABS sensor":"Sensor ABS","Parking sensor":"Sensor de estacionamiento","Backup camera":"Cámara de reversa","Radar sensor":"Sensor radar","LED headlight":"Faro LED","Ignition coil":"Bobina de encendido","Spark plug wire":"Cable de bujía","Actuator":"Actuador","Electric motor":"Motor eléctrico","Charging port":"Puerto de carga","Inverter":"Inversor","High-voltage battery":"Batería de alto voltaje","Engine":"Motor","Engine block":"Bloque del motor","Cylinder":"Cilindro","Piston":"Pistón","Piston ring":"Anillo del pistón","Connecting rod":"Biela","Crankshaft":"Cigüeñal","Camshaft":"Árbol de levas","Cylinder head":"Culata","Valve":"Válvula","Timing belt":"Correa de distribución","Timing chain":"Cadena de distribución","Intake manifold":"Múltiple de admisión","Exhaust manifold":"Múltiple de escape","Air filter":"Filtro de aire","Throttle body":"Cuerpo de aceleración","Turbocharger":"Turbocompresor","Intercooler":"Intercooler","Fuel tank":"Tanque de combustible","Fuel pump":"Bomba de combustible","Fuel injector":"Inyector","Fuel filter":"Filtro de combustible","Exhaust pipe":"Tubo de escape","Muffler":"Silenciador","Catalytic converter":"Convertidor catalítico","Resonator":"Resonador","Radiator":"Radiador","Coolant":"Refrigerante","Water pump":"Bomba de agua","Thermostat":"Termostato","Cooling fan":"Ventilador del radiador","Oil pan":"Cárter","Engine oil":"Aceite del motor","Oil filter":"Filtro de aceite","Transmission":"Transmisión","Gearbox":"Caja de cambios","Clutch":"Embrague","Torque converter":"Convertidor de par","Differential":"Diferencial","Driveshaft":"Árbol de transmisión","CV joint":"Junta homocinética","Axle":"Eje","Suspension":"Suspensión","Shock absorber":"Amortiguador","Strut":"Puntal","Coil spring":"Resorte helicoidal","Control arm":"Brazo de control","Ball joint":"Rótula","Stabilizer bar":"Barra estabilizadora","Steering rack":"Cremallera de dirección","Tie rod":"Terminal de dirección","Power steering pump":"Bomba de dirección hidráulica","Brake pedal":"Pedal del freno","Brake disc / Rotor":"Disco de freno","Brake pad":"Pastilla de freno","Brake caliper":"Pinza de freno","Brake line":"Línea de freno","Brake fluid":"Líquido de frenos","Master cylinder":"Cilindro maestro","ABS module":"Módulo ABS"};
+
+const keys = Object.keys(DATA);
+const total = keys.length;
+let current = 0;
+let isAnimating = false;
+
+const labelEn = document.getElementById('label-en');
+const labelEs = document.getElementById('label-es');
+const counter = document.getElementById('counter');
+const progressFill = document.getElementById('progress-fill');
+const cardWrap = document.getElementById('card-wrap');
+const speakBtn = document.getElementById('speak-btn');
+const swipeOverlay = document.getElementById('swipe-overlay');
+
+function update(idx) {
+  const key = keys[idx];
+  labelEn.textContent = key;
+  labelEs.textContent = DATA[key];
+  counter.textContent = `${idx + 1} / ${total}`;
+  progressFill.style.width = `${((idx + 1) / total) * 100}%`;
+}
+
+function navigate(dir) {
+  if (isAnimating) return;
+  const next = (current + dir + total) % total;
+  isAnimating = true;
+
+  const exitClass = dir > 0 ? 'slide-up' : 'slide-down';
+  const enterClass = dir > 0 ? 'enter-from-bottom' : 'enter-from-top';
+
+  cardWrap.classList.add(exitClass);
+
+  setTimeout(() => {
+    cardWrap.classList.remove(exitClass);
+    current = next;
+    update(current);
+    cardWrap.classList.add(enterClass);
+    setTimeout(() => {
+      cardWrap.classList.remove(enterClass);
+      isAnimating = false;
+      speakCurrent();
+    }, 250);
+  }, 240);
+}
+
+function speakCurrent() {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const key = keys[current];
+  const utt = new SpeechSynthesisUtterance(key);
+  utt.lang = 'en-US';
+  utt.rate = 0.9;
+  speakBtn.classList.add('speaking');
+  utt.onend = () => speakBtn.classList.remove('speaking');
+  utt.onerror = () => speakBtn.classList.remove('speaking');
+  window.speechSynthesis.speak(utt);
+}
+
+speakBtn.addEventListener('click', speakCurrent);
+
+let touchStartY = 0;
+let touchStartX = 0;
+let isDragging = false;
+
+document.addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+  touchStartX = e.touches[0].clientX;
+  isDragging = true;
+}, { passive: true });
+
+document.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  const dy = touchStartY - e.touches[0].clientY;
+  const dx = Math.abs(e.touches[0].clientX - touchStartX);
+  if (Math.abs(dy) > dx && Math.abs(dy) > 8) {
+    swipeOverlay.className = dy > 0 ? 'up' : 'down';
+  }
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  if (!isDragging) return;
+  isDragging = false;
+  swipeOverlay.className = '';
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+  if (Math.abs(dy) > 40 && Math.abs(dy) > dx) {
+    navigate(dy > 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') navigate(-1);
+  if (e.key === 'ArrowDown') navigate(1);
+  if (e.key === ' ') { e.preventDefault(); speakCurrent(); }
+});
+
+update(0);
+</script>
+</body>
+</html>
